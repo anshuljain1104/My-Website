@@ -1,0 +1,31 @@
+const $=s=>document.querySelector(s), all=(id,a,f)=>$(id).innerHTML=a.map(f).join("");
+const chips=s=>`<ul class="chips">${s.split(",").map(x=>`<li>${x.trim()}</li>`).join("")}</ul>`;
+const PAGES=[["home","Home","M3 11l9-8 9 8M5 10v10h14V10"],["about","About","M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"],["digital","Digital Marketing","M4 20V10M10 20V4M16 20v-7M22 20H2"],["resume","Resume","M6 3h9l4 4v14H6zM9 12h7M9 16h7"],["projects","Portfolio","M3 7h18v13H3zM8 7V4h8v3"],["skills","Skills","M4 6h16M4 12h16M4 18h16"],["contact","Contact","M3 5h18v14H3zM3 6l9 7 9-7"]];
+$("#nav").innerHTML=PAGES.map(([i,n,d])=>`<a href="#${i}" aria-label="${n}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg><span>${n}</span></a>`).join("");
+const GROUP={experience:"resume",education:"resume",certifications:"resume",interests:"skills"};
+const spy=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const k=GROUP[e.target.id]||e.target.id;document.querySelectorAll("#nav a").forEach(x=>x.classList.toggle("on",x.hash==="#"+k))}),{rootMargin:"-45% 0px -50%"});
+document.querySelectorAll("section").forEach(x=>spy.observe(x));
+const root=document.documentElement;
+try{root.dataset.theme=localStorage.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch(e){}
+$("#theme").onclick=()=>{const t=root.dataset.theme==="dark"?"light":"dark";root.dataset.theme=t;try{localStorage.theme=t}catch(e){}};
+const titles=["Digital Marketing Enthusiast","Aspiring Performance Marketer","SEO & SEM Learner","Marketing Analytics Enthusiast","MBA Graduate – HR & IT"];
+let t=0,c=0,d=1;
+function type(){const w=titles[t];c+=d;$("#typed").textContent=w.slice(0,c);let ms=d>0?70:35;if(c>=w.length){d=-1;ms=1400}else if(c<=0){d=1;t=(t+1)%titles.length}setTimeout(type,ms)}
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches)type();
+all("#tabs",Object.keys(TOPICS),k=>`<button role="tab">${k}</button>`);
+const tabs=[...$("#tabs").children];
+const show=i=>{tabs.forEach((b,j)=>b.setAttribute("aria-selected",i===j));$("#panel").innerHTML=chips(Object.values(TOPICS)[i])};
+tabs.forEach((b,i)=>b.onclick=()=>show(i));show(0);
+all("#metrics",METRICS,(m,i)=>`<details data-i="${i}"><summary>${m[0]}</summary><p>${m[1]}</p><label>${m[2]}<input type="number" min="0" value="${m[3]}"></label><label>${m[4]}<input type="number" min="0" value="${m[5]}"></label><output></output></details>`);
+document.querySelectorAll("#metrics details").forEach(el=>{const m=METRICS[el.dataset.i],[a,b]=el.querySelectorAll("input");const calc=()=>{const r=m[6]==="x"?a.value*b.value:+b.value?a.value/b.value*m[6]:NaN,u=m[7],v=Number.isFinite(r)?+r.toFixed(2):"—";el.querySelector("output").textContent="Result: "+(u==="₹"?u+v:v+u)};el.oninput=calc;calc()});
+all("#tools",TOOLS,([n,d,s])=>`<article><span class="logo"><b>${n[0]}</b><img src="https://cdn.simpleicons.org/${s}" alt="" loading="lazy" onload="this.previousElementSibling.remove()" onerror="this.remove()"></span><h4>${n}</h4><p>${d}</p></article>`);
+all("#journey",JOURNEY,([n,s])=>`<li>${n}${s?` <small>${s}</small>`:""}</li>`);
+all("#skillList",Object.entries(SKILLS),([k,v])=>`<article><h3>${k}</h3>${chips(v)}</article>`);
+const link=(u,n)=>u?`<a href="${u}" target="_blank" rel="noopener">${n}</a>`:"";
+const projects=f=>all("#work",PROJECTS.filter(p=>f==="All"||p.type===f),p=>`<article>${p.image?`<img src="${p.image}" alt="${p.title} screenshot">`:""}<small class="${p.status==="Planned"?"plan":""}">${p.status}</small><h3>${p.title}</h3><p>${p.desc}</p>${p.tools?`<p>Tools: ${p.tools}</p>`:""}<p class="row">${link(p.github,"GitHub")}${link(p.live,"Live project")}</p></article>`);
+all("#filters",["All","Digital Marketing","HR & Data","Web"],f=>`<button>${f}</button>`);
+const fb=[...$("#filters").children];fb.forEach(b=>b.onclick=()=>{fb.forEach(x=>x.setAttribute("aria-pressed",x===b));projects(b.textContent)});fb[0].click();
+all("#certs",CERTS,x=>`<article>${x.image?`<img src="${x.image}" alt="${x.name} certificate">`:`<div class="ph">Certificate image coming soon</div>`}<h4>${x.name}</h4>${x.verify?link(x.verify,"Verify certificate"):"<p>Verification link to be added</p>"}</article>`);
+document.querySelectorAll("[data-link]").forEach(a=>{const u=SITE[a.dataset.link];if(u){a.href=u;a.target="_blank";a.rel="noopener"}else{a.href="#contact";a.title="Link to be added"}});
+$("#info").textContent=`Email: ${SITE.email||"[ADD EMAIL]"} | Phone: ${SITE.phone||"[ADD PHONE]"}`;
+$("#form").onsubmit=e=>{e.preventDefault();if(!SITE.email){$("#status").textContent="Email address not added yet, so this message can't be sent.";return}const f=new FormData(e.target);location.href=`mailto:${SITE.email}?subject=${encodeURIComponent("Portfolio message from "+f.get("name"))}&body=${encodeURIComponent(f.get("message")+"\n\n"+f.get("email"))}`};
